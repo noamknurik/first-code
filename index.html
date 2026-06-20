@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Birdie — Golf Scorecard</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+
+  :root {
+    --green-50: #f0fdf4;
+    --green-100: #dcfce7;
+    --green-200: #bbf7d0;
+    --green-300: #86efac;
+    --green-400: #4ade80;
+    --green-500: #22c55e;
+    --green-600: #16a34a;
+    --green-700: #15803d;
+    --green-800: #166534;
+    --green-900: #14532d;
+    --green-950: #052e16;
+    --sand-50: #fefce8;
+    --sand-100: #fef9c3;
+    --gray-50: #f9fafb;
+    --gray-100: #f3f4f6;
+    --gray-200: #e5e7eb;
+    --gray-300: #d1d5db;
+    --gray-400: #9ca3af;
+    --gray-500: #6b7280;
+    --gray-600: #4b5563;
+    --gray-700: #374151;
+    --gray-800: #1f2937;
+    --gray-900: #111827;
+    --red-500: #ef4444;
+    --blue-500: #3b82f6;
+    --amber-400: #fbbf24;
+    --amber-500: #f59e0b;
+    --radius: 16px;
+    --radius-sm: 10px;
+    --radius-xs: 6px;
+    --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 4px 12px rgba(0,0,0,0.04);
+    --shadow-lg: 0 4px 24px rgba(0,0,0,0.10), 0 1px 4px rgba(0,0,0,0.06);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: linear-gradient(160deg, var(--green-950) 0%, var(--green-900) 40%, var(--green-800) 100%);
+    min-height: 100vh;
+    color: var(--gray-800);
+    overflow-x: hidden;
+  }
+
+  .app-header {
+    padding: 24px 24px 0;
+    text-align: center;
+    position: relative;
+  }
+  .app-header h1 {
+    font-size: 2rem;
+    font-weight: 900;
+    color: white;
+    letter-spacing: -1px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+  }
+  .app-header h1 .icon { font-size: 1.6rem; }
+  .app-header p {
+    color: var(--green-300);
+    font-size: 0.85rem;
+    margin-top: 4px;
+    font-weight: 500;
+  }
+
+  .container {
+    max-width: 600px;
+    margin: 0 auto;
+    padding: 20px;
+  }
+
+  .card {
+    background: white;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-lg);
+    overflow: hidden;
+    margin-bottom: 16px;
+    animation: slideUp 0.35s ease-out;
+  }
+
+  @keyframes slideUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .card-header {
+    padding: 18px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--gray-100);
+  }
+  .card-header h2 {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--gray-900);
+  }
+
+  .card-body { padding: 20px; }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px 24px;
+    border: none;
+    border-radius: var(--radius-sm);
+    font-family: inherit;
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn:active { transform: scale(0.97); }
+
+  .btn-primary {
+    background: linear-gradient(135deg, var(--green-600), var(--green-700));
+    color: white;
+    box-shadow: 0 2px 8px rgba(22,163,74,0.35);
+  }
+  .btn-primary:hover {
+    box-shadow: 0 4px 16px rgba(22,163,74,0.45);
+    background: linear-gradient(135deg, var(--green-500), var(--green-600));
+  }
+
+  .btn-secondary {
+    background: var(--gray-100);
+    color: var(--gray-700);
+  }
+  .btn-secondary:hover { background: var(--gray-200); }
+
+  .btn-danger {
+    background: var(--red-500);
+    color: white;
+    box-shadow: 0 2px 8px rgba(239,68,68,0.3);
+  }
+  .btn-danger:hover { opacity: 0.9; }
+
+  .btn-sm { padding: 8px 14px; font-size: 0.8rem; border-radius: var(--radius-xs); }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--gray-500);
+    padding: 6px;
+    border-radius: var(--radius-xs);
+  }
+  .btn-ghost:hover { background: var(--gray-100); color: var(--gray-700); }
+
+  .btn-full { width: 100%; }
+
+  .input-group { margin-bottom: 16px; }
+  .input-group label {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--gray-500);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 6px;
+  }
+  .input-group input, .input-group select {
+    width: 100%;
+    padding: 12px 14px;
+    border: 2px solid var(--gray-200);
+    border-radius: var(--radius-sm);
+    font-family: inherit;
+    font-size: 1rem;
+    font-weight: 500;
+    color: var(--gray-800);
+    transition: border-color 0.2s;
+    outline: none;
+    background: white;
+  }
+  .input-group input:focus, .input-group select:focus {
+    border-color: var(--green-500);
+  }
+
+  .par-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+    gap: 10px;
+  }
+  .par-item {
+    text-align: center;
+  }
+  .par-item .hole-label {
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--green-700);
+    text-transform: uppercase;
+    margin-bottom: 4px;
+    letter-spacing: 0.3px;
+  }
+  .par-item input {
+    width: 100%;
+    padding: 10px 4px;
+    text-align: center;
+    border: 2px solid var(--gray-200);
+    border-radius: var(--radius-xs);
+    font-family: inherit;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--gray-800);
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  .par-item input:focus { border-color: var(--green-500); }
+
+  .scorecard-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.85rem;
+  }
+  .scorecard-table th {
+    padding: 10px 6px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--gray-400);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    text-align: center;
+    border-bottom: 2px solid var(--gray-100);
+  }
+  .scorecard-table td {
+    padding: 6px 4px;
+    text-align: center;
+    border-bottom: 1px solid var(--gray-50);
+    vertical-align: middle;
+  }
+  .scorecard-table tr:last-child td { border-bottom: none; }
+
+  .hole-num {
+    font-weight: 800;
+    color: var(--green-700);
+    font-size: 0.85rem;
+  }
+  .par-display {
+    font-weight: 600;
+    color: var(--gray-400);
+    font-size: 0.85rem;
+  }
+
+  .score-input {
+    width: 52px;
+    padding: 8px 4px;
+    text-align: center;
+    border: 2px solid var(--gray-200);
+    border-radius: var(--radius-xs);
+    font-family: inherit;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--gray-800);
+    outline: none;
+    transition: all 0.2s;
+    background: var(--gray-50);
+  }
+  .score-input:focus {
+    border-color: var(--green-500);
+    background: white;
+    box-shadow: 0 0 0 3px rgba(34,197,94,0.15);
+  }
+
+  .score-diff {
+    font-weight: 700;
+    font-size: 0.8rem;
+    padding: 3px 8px;
+    border-radius: 20px;
+    display: inline-block;
+    min-width: 36px;
+  }
+  .score-diff.eagle { background: #fde68a; color: #92400e; }
+  .score-diff.birdie { background: var(--green-100); color: var(--green-800); }
+  .score-diff.par-score { background: var(--gray-100); color: var(--gray-600); }
+  .score-diff.bogey { background: #fee2e2; color: #991b1b; }
+  .score-diff.double-plus { background: #fecaca; color: #7f1d1d; }
+
+  .totals-row {
+    background: var(--green-50);
+    border-top: 2px solid var(--green-200) !important;
+  }
+  .totals-row td {
+    padding: 12px 6px !important;
+    font-weight: 800;
+    font-size: 0.95rem;
+    border-bottom: none !important;
+  }
+
+  .course-card {
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--gray-100);
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  .course-card:hover { background: var(--green-50); }
+  .course-card:last-child { border-bottom: none; }
+
+  .course-info h3 {
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: var(--gray-900);
+  }
+  .course-meta {
+    display: flex;
+    gap: 12px;
+    margin-top: 4px;
+  }
+  .course-meta span {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--gray-400);
+  }
+  .course-meta .best {
+    color: var(--green-600);
+  }
+  .course-meta .rounds-count {
+    color: var(--amber-500);
+  }
+
+  .course-actions {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+
+  .chevron {
+    color: var(--gray-300);
+    font-size: 1.2rem;
+    margin-left: 4px;
+  }
+
+  .empty-state {
+    text-align: center;
+    padding: 48px 20px;
+  }
+  .empty-state .empty-icon { font-size: 3rem; margin-bottom: 12px; }
+  .empty-state h3 {
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: var(--gray-700);
+    margin-bottom: 6px;
+  }
+  .empty-state p {
+    color: var(--gray-400);
+    font-size: 0.85rem;
+    margin-bottom: 20px;
+  }
+
+  .round-history-item {
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--gray-100);
+  }
+  .round-history-item:last-child { border-bottom: none; }
+  .round-date {
+    font-size: 0.8rem;
+    color: var(--gray-400);
+    font-weight: 500;
+  }
+  .round-score {
+    font-size: 1.1rem;
+    font-weight: 800;
+    color: var(--gray-800);
+  }
+  .round-diff {
+    font-size: 0.8rem;
+    font-weight: 700;
+  }
+  .round-diff.under { color: var(--green-600); }
+  .round-diff.over { color: var(--red-500); }
+  .round-diff.even { color: var(--gray-500); }
+
+  .best-badge {
+    font-size: 0.65rem;
+    font-weight: 700;
+    background: linear-gradient(135deg, var(--amber-400), var(--amber-500));
+    color: white;
+    padding: 2px 8px;
+    border-radius: 20px;
+    margin-left: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .back-btn {
+    background: rgba(255,255,255,0.15);
+    color: white;
+    border: none;
+    padding: 8px 16px;
+    border-radius: var(--radius-xs);
+    font-family: inherit;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    position: absolute;
+    left: 24px;
+    top: 28px;
+    transition: background 0.2s;
+  }
+  .back-btn:hover { background: rgba(255,255,255,0.25); }
+
+  .actions-bar {
+    display: flex;
+    gap: 10px;
+    margin-top: 16px;
+  }
+  .actions-bar .btn { flex: 1; }
+
+  .section-title {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--gray-400);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    padding: 12px 20px 8px;
+  }
+
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.5);
+    backdrop-filter: blur(4px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    animation: fadeIn 0.2s ease-out;
+    padding: 20px;
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  .modal {
+    background: white;
+    border-radius: var(--radius);
+    box-shadow: var(--shadow-lg);
+    width: 100%;
+    max-width: 400px;
+    animation: modalPop 0.25s ease-out;
+  }
+  @keyframes modalPop {
+    from { opacity: 0; transform: scale(0.95); }
+    to { opacity: 1; transform: scale(1); }
+  }
+  .modal-header {
+    padding: 20px 20px 0;
+    text-align: center;
+  }
+  .modal-header h3 {
+    font-size: 1.1rem;
+    font-weight: 700;
+  }
+  .modal-header p {
+    font-size: 0.85rem;
+    color: var(--gray-500);
+    margin-top: 4px;
+  }
+  .modal-body { padding: 20px; }
+  .modal-actions {
+    display: flex;
+    gap: 10px;
+    padding: 0 20px 20px;
+  }
+  .modal-actions .btn { flex: 1; }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .stat-card {
+    text-align: center;
+    padding: 14px 8px;
+    background: var(--gray-50);
+    border-radius: var(--radius-sm);
+  }
+  .stat-card .stat-value {
+    font-size: 1.4rem;
+    font-weight: 800;
+    color: var(--gray-900);
+  }
+  .stat-card .stat-label {
+    font-size: 0.65rem;
+    font-weight: 700;
+    color: var(--gray-400);
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+    margin-top: 2px;
+  }
+  .stat-card.highlight {
+    background: var(--green-50);
+  }
+  .stat-card.highlight .stat-value { color: var(--green-700); }
+  .stat-card.highlight .stat-label { color: var(--green-600); }
+
+  .delete-round-btn {
+    opacity: 0;
+    transition: opacity 0.15s;
+  }
+  .round-history-item:hover .delete-round-btn {
+    opacity: 1;
+  }
+</style>
+</head>
+<body>
+
+<div id="app"></div>
+
+<script>
+const App = {
+  currentView: 'home',
+  courses: JSON.parse(localStorage.getItem('birdie_courses') || '[]'),
+  rounds: JSON.parse(localStorage.getItem('birdie_rounds') || '[]'),
+  activeCourse: null,
+  activeRound: null,
+  newCourse: { name: '', holes: 9, pars: [] },
+  step: 1,
+  modal: null,
+
+  save() {
+    localStorage.setItem('birdie_courses', JSON.stringify(this.courses));
+    localStorage.setItem('birdie_rounds', JSON.stringify(this.rounds));
+  },
+
+  render() {
+    const app = document.getElementById('app');
+    switch (this.currentView) {
+      case 'home': app.innerHTML = this.renderHome(); break;
+      case 'create-1': app.innerHTML = this.renderCreateStep1(); break;
+      case 'create-2': app.innerHTML = this.renderCreateStep2(); break;
+      case 'course': app.innerHTML = this.renderCourse(); break;
+      case 'play': app.innerHTML = this.renderPlay(); break;
+    }
+    if (this.modal) {
+      app.innerHTML += this.modal;
+    }
+    this.bindEvents();
+  },
+
+  renderHeader(title, showBack = false) {
+    return `
+      <div class="app-header">
+        ${showBack ? '<button class="back-btn" onclick="App.goBack()">&#8592; Back</button>' : ''}
+        <h1><span class="icon">&#9971;</span> ${title}</h1>
+        ${!showBack ? '<p>Track your game, beat your best</p>' : ''}
+      </div>`;
+  },
+
+  renderHome() {
+    const coursesHtml = this.courses.length
+      ? this.courses.map(c => {
+          const courseRounds = this.rounds.filter(r => r.courseId === c.id);
+          const totalPar = c.pars.reduce((a, b) => a + b, 0);
+          const best = courseRounds.length
+            ? Math.min(...courseRounds.map(r => r.scores.reduce((a, b) => a + b, 0)))
+            : null;
+          const bestDiff = best !== null ? best - totalPar : null;
+          return `
+            <div class="course-card" onclick="App.viewCourse('${c.id}')">
+              <div class="course-info">
+                <h3>${this.escHtml(c.name)}</h3>
+                <div class="course-meta">
+                  <span>${c.pars.length} holes &middot; Par ${totalPar}</span>
+                  ${courseRounds.length ? `<span class="rounds-count">${courseRounds.length} round${courseRounds.length > 1 ? 's' : ''}</span>` : ''}
+                  ${best !== null ? `<span class="best">Best: ${best} (${bestDiff > 0 ? '+' : ''}${bestDiff === 0 ? 'E' : bestDiff})</span>` : ''}
+                </div>
+              </div>
+              <span class="chevron">&#8250;</span>
+            </div>`;
+        }).join('')
+      : `<div class="empty-state">
+           <div class="empty-icon">&#9971;</div>
+           <h3>No courses yet</h3>
+           <p>Create your first course to start tracking scores</p>
+         </div>`;
+
+    return `
+      ${this.renderHeader('Birdie')}
+      <div class="container">
+        <div class="card">
+          <div class="card-header">
+            <h2>Your Courses</h2>
+            <button class="btn btn-primary btn-sm" onclick="App.startCreate()">+ Create Course</button>
+          </div>
+          ${coursesHtml}
+        </div>
+      </div>`;
+  },
+
+  renderCreateStep1() {
+    return `
+      ${this.renderHeader('Create Course', true)}
+      <div class="container">
+        <div class="card">
+          <div class="card-body">
+            <div class="input-group">
+              <label>Course Name</label>
+              <input type="text" id="courseName" placeholder="e.g. Pebble Beach" value="${this.escHtml(this.newCourse.name)}" />
+            </div>
+            <div class="input-group">
+              <label>Number of Holes</label>
+              <select id="holeCount">
+                ${[3,6,9,12,15,18].map(n =>
+                  `<option value="${n}" ${this.newCourse.holes === n ? 'selected' : ''}>${n} holes</option>`
+                ).join('')}
+              </select>
+            </div>
+            <button class="btn btn-primary btn-full" onclick="App.toStep2()">Set Pars &#8594;</button>
+          </div>
+        </div>
+      </div>`;
+  },
+
+  renderCreateStep2() {
+    const pars = this.newCourse.pars;
+    const totalPar = pars.reduce((a, b) => a + b, 0);
+    return `
+      ${this.renderHeader('Set Pars', true)}
+      <div class="container">
+        <div class="card">
+          <div class="card-body">
+            <p style="font-size:0.8rem;color:var(--gray-500);margin-bottom:14px;font-weight:500;">
+              ${this.escHtml(this.newCourse.name)} &middot; ${pars.length} holes &middot; Total Par: <strong>${totalPar}</strong>
+            </p>
+            <div class="par-grid">
+              ${pars.map((p, i) => `
+                <div class="par-item">
+                  <div class="hole-label">Hole ${i + 1}</div>
+                  <input type="number" min="1" max="7" value="${p}" data-par-index="${i}" class="par-input" />
+                </div>
+              `).join('')}
+            </div>
+            <div style="margin-top:16px;">
+              <button class="btn btn-primary btn-full" onclick="App.saveCourse()">Create Course &#10003;</button>
+            </div>
+          </div>
+        </div>
+      </div>`;
+  },
+
+  renderCourse() {
+    const c = this.activeCourse;
+    const courseRounds = this.rounds
+      .filter(r => r.courseId === c.id)
+      .sort((a, b) => new Date(b.date) - new Date(a.date));
+    const totalPar = c.pars.reduce((a, b) => a + b, 0);
+    const scores = courseRounds.map(r => r.scores.reduce((a, b) => a + b, 0));
+    const best = scores.length ? Math.min(...scores) : null;
+    const avg = scores.length ? Math.round(scores.reduce((a, b) => a + b, 0) / scores.length) : null;
+    const latest = scores.length ? scores[0] : null;
+
+    return `
+      ${this.renderHeader(this.escHtml(c.name), true)}
+      <div class="container">
+        ${scores.length ? `
+        <div class="card">
+          <div class="card-body">
+            <div class="stats-grid">
+              <div class="stat-card highlight">
+                <div class="stat-value">${best}</div>
+                <div class="stat-label">Best</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-value">${avg}</div>
+                <div class="stat-label">Average</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-value">${latest}</div>
+                <div class="stat-label">Latest</div>
+              </div>
+            </div>
+            <div class="stats-grid" style="grid-template-columns: repeat(2,1fr);">
+              <div class="stat-card">
+                <div class="stat-value">${totalPar}</div>
+                <div class="stat-label">Par</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-value">${courseRounds.length}</div>
+                <div class="stat-label">Rounds</div>
+              </div>
+            </div>
+          </div>
+        </div>` : ''}
+
+        <div style="margin-bottom:16px;">
+          <button class="btn btn-primary btn-full" onclick="App.startRound()">&#9971; Play Round</button>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>Round History</h2>
+          </div>
+          ${courseRounds.length ? courseRounds.map(r => {
+            const total = r.scores.reduce((a, b) => a + b, 0);
+            const diff = total - totalPar;
+            const isBest = total === best;
+            const diffStr = diff === 0 ? 'E' : (diff > 0 ? '+' + diff : diff);
+            const diffClass = diff < 0 ? 'under' : diff > 0 ? 'over' : 'even';
+            const d = new Date(r.date);
+            const dateStr = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+            return `
+              <div class="round-history-item">
+                <div>
+                  <span class="round-score">${total}</span>
+                  <span class="round-diff ${diffClass}">${diffStr}</span>
+                  ${isBest ? '<span class="best-badge">Best</span>' : ''}
+                </div>
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <span class="round-date">${dateStr}</span>
+                  <button class="btn-ghost delete-round-btn" onclick="event.stopPropagation();App.confirmDeleteRound('${r.id}')" title="Delete round">&#10005;</button>
+                </div>
+              </div>`;
+          }).join('') : `
+            <div class="empty-state">
+              <div class="empty-icon">&#127948;</div>
+              <h3>No rounds yet</h3>
+              <p>Play your first round to start tracking</p>
+            </div>
+          `}
+        </div>
+
+        <div style="margin-top:8px;">
+          <button class="btn btn-danger btn-sm" onclick="App.confirmDeleteCourse()">Delete Course</button>
+        </div>
+      </div>`;
+  },
+
+  renderPlay() {
+    const c = this.activeCourse;
+    const scores = this.activeRound;
+    const totalPar = c.pars.reduce((a, b) => a + b, 0);
+    const totalScore = scores.reduce((a, b) => a + (b || 0), 0);
+    const filledCount = scores.filter(s => s > 0).length;
+    const totalDiff = totalScore - totalPar;
+    const totalDiffStr = totalDiff === 0 ? 'E' : (totalDiff > 0 ? '+' + totalDiff : totalDiff);
+
+    const courseRounds = this.rounds.filter(r => r.courseId === c.id);
+    const bestScore = courseRounds.length
+      ? Math.min(...courseRounds.map(r => r.scores.reduce((a, b) => a + b, 0)))
+      : null;
+
+    return `
+      ${this.renderHeader('Playing', true)}
+      <div class="container">
+        ${bestScore !== null ? `
+        <div class="card" style="margin-bottom:12px;">
+          <div class="card-body" style="padding:12px 20px;display:flex;align-items:center;justify-content:space-between;">
+            <span style="font-size:0.8rem;font-weight:600;color:var(--gray-500);">Best score to beat</span>
+            <span style="font-size:1.1rem;font-weight:800;color:var(--green-700);">${bestScore}</span>
+          </div>
+        </div>` : ''}
+        <div class="card">
+          <div class="card-header">
+            <h2>${this.escHtml(c.name)}</h2>
+            <span style="font-size:0.8rem;font-weight:600;color:var(--gray-400);">${filledCount}/${c.pars.length} holes</span>
+          </div>
+          <div style="overflow-x:auto;">
+            <table class="scorecard-table">
+              <thead>
+                <tr>
+                  <th>Hole</th>
+                  <th>Par</th>
+                  <th>Score</th>
+                  <th>+/-</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${c.pars.map((par, i) => {
+                  const score = scores[i];
+                  const diff = score ? score - par : null;
+                  let diffHtml = '';
+                  let diffClass = '';
+                  if (score) {
+                    if (diff <= -2) { diffClass = 'eagle'; diffHtml = diff; }
+                    else if (diff === -1) { diffClass = 'birdie'; diffHtml = '-1'; }
+                    else if (diff === 0) { diffClass = 'par-score'; diffHtml = 'E'; }
+                    else if (diff === 1) { diffClass = 'bogey'; diffHtml = '+1'; }
+                    else { diffClass = 'double-plus'; diffHtml = '+' + diff; }
+                  }
+                  return `
+                    <tr>
+                      <td><span class="hole-num">${i + 1}</span></td>
+                      <td><span class="par-display">${par}</span></td>
+                      <td><input type="number" class="score-input" min="1" max="15" data-score-index="${i}" value="${score || ''}" placeholder="-" /></td>
+                      <td>${score ? `<span class="score-diff ${diffClass}">${diffHtml}</span>` : ''}</td>
+                    </tr>`;
+                }).join('')}
+                <tr class="totals-row">
+                  <td>TOT</td>
+                  <td>${totalPar}</td>
+                  <td>${filledCount > 0 ? totalScore : '-'}</td>
+                  <td>${filledCount > 0 ? `<span style="font-weight:800;color:${totalDiff < 0 ? 'var(--green-600)' : totalDiff > 0 ? 'var(--red-500)' : 'var(--gray-600)'}">${totalDiffStr}</span>` : ''}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div class="actions-bar">
+          <button class="btn btn-secondary" onclick="App.goBack()">Cancel</button>
+          <button class="btn btn-primary" onclick="App.saveRound()" ${filledCount < c.pars.length ? 'style="opacity:0.5;"' : ''}>
+            Save Round &#10003;
+          </button>
+        </div>
+      </div>`;
+  },
+
+  bindEvents() {
+    document.querySelectorAll('.par-input').forEach(el => {
+      el.addEventListener('input', e => {
+        const i = parseInt(e.target.dataset.parIndex);
+        const val = parseInt(e.target.value) || 3;
+        this.newCourse.pars[i] = Math.max(1, Math.min(7, val));
+      });
+    });
+    document.querySelectorAll('.score-input').forEach(el => {
+      el.addEventListener('input', e => {
+        const i = parseInt(e.target.dataset.scoreIndex);
+        const val = parseInt(e.target.value);
+        this.activeRound[i] = val > 0 ? Math.min(15, val) : 0;
+        this.render();
+        const nextInput = document.querySelector(`[data-score-index="${i + 1}"]`);
+        if (val > 0 && val < 10 && nextInput) nextInput.focus();
+      });
+      el.addEventListener('focus', e => e.target.select());
+    });
+  },
+
+  startCreate() {
+    this.newCourse = { name: '', holes: 9, pars: [] };
+    this.currentView = 'create-1';
+    this.render();
+  },
+
+  toStep2() {
+    const name = document.getElementById('courseName').value.trim();
+    const holes = parseInt(document.getElementById('holeCount').value);
+    if (!name) { this.showModal('Oops', 'Please enter a course name.'); return; }
+    this.newCourse.name = name;
+    this.newCourse.holes = holes;
+    this.newCourse.pars = Array.from({ length: holes }, (_, i) =>
+      this.newCourse.pars[i] || (holes <= 9 ? 3 : (i < 4 ? 4 : i < 14 ? 3 : 4))
+    );
+    this.currentView = 'create-2';
+    this.render();
+  },
+
+  saveCourse() {
+    const totalPar = this.newCourse.pars.reduce((a, b) => a + b, 0);
+    if (totalPar < this.newCourse.holes) { this.showModal('Oops', 'Check your par values.'); return; }
+    const course = {
+      id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+      name: this.newCourse.name,
+      pars: [...this.newCourse.pars],
+      createdAt: new Date().toISOString()
+    };
+    this.courses.push(course);
+    this.save();
+    this.activeCourse = course;
+    this.currentView = 'course';
+    this.render();
+  },
+
+  viewCourse(id) {
+    this.activeCourse = this.courses.find(c => c.id === id);
+    this.currentView = 'course';
+    this.render();
+  },
+
+  startRound() {
+    this.activeRound = new Array(this.activeCourse.pars.length).fill(0);
+    this.currentView = 'play';
+    this.render();
+    const firstInput = document.querySelector('[data-score-index="0"]');
+    if (firstInput) firstInput.focus();
+  },
+
+  saveRound() {
+    const allFilled = this.activeRound.every(s => s > 0);
+    if (!allFilled) {
+      this.showModal('Incomplete', 'Fill in all holes before saving.');
+      return;
+    }
+    const round = {
+      id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+      courseId: this.activeCourse.id,
+      scores: [...this.activeRound],
+      date: new Date().toISOString()
+    };
+    this.rounds.push(round);
+    this.save();
+
+    const total = round.scores.reduce((a, b) => a + b, 0);
+    const totalPar = this.activeCourse.pars.reduce((a, b) => a + b, 0);
+    const diff = total - totalPar;
+    const allRounds = this.rounds.filter(r => r.courseId === this.activeCourse.id);
+    const best = Math.min(...allRounds.map(r => r.scores.reduce((a, b) => a + b, 0)));
+    const isNewBest = total === best && allRounds.length > 1;
+    const diffStr = diff === 0 ? 'Even par' : (diff > 0 ? '+' + diff : diff);
+
+    this.currentView = 'course';
+    this.render();
+    this.showModal(
+      isNewBest ? 'New Best Score!' : 'Round Saved!',
+      `You shot <strong>${total}</strong> (${diffStr})${isNewBest ? '. That\'s a new personal best!' : '.'}`
+    );
+  },
+
+  confirmDeleteCourse() {
+    this.modal = `
+      <div class="modal-overlay" onclick="App.closeModal()">
+        <div class="modal" onclick="event.stopPropagation()">
+          <div class="modal-header">
+            <h3>Delete Course?</h3>
+            <p>This will remove the course and all its rounds. This can't be undone.</p>
+          </div>
+          <div class="modal-actions">
+            <button class="btn btn-secondary" onclick="App.closeModal()">Cancel</button>
+            <button class="btn btn-danger" onclick="App.deleteCourse()">Delete</button>
+          </div>
+        </div>
+      </div>`;
+    this.render();
+  },
+
+  deleteCourse() {
+    const id = this.activeCourse.id;
+    this.courses = this.courses.filter(c => c.id !== id);
+    this.rounds = this.rounds.filter(r => r.courseId !== id);
+    this.save();
+    this.modal = null;
+    this.currentView = 'home';
+    this.render();
+  },
+
+  confirmDeleteRound(roundId) {
+    this.modal = `
+      <div class="modal-overlay" onclick="App.closeModal()">
+        <div class="modal" onclick="event.stopPropagation()">
+          <div class="modal-header">
+            <h3>Delete Round?</h3>
+            <p>This round will be permanently removed.</p>
+          </div>
+          <div class="modal-actions">
+            <button class="btn btn-secondary" onclick="App.closeModal()">Cancel</button>
+            <button class="btn btn-danger" onclick="App.deleteRound('${roundId}')">Delete</button>
+          </div>
+        </div>
+      </div>`;
+    this.render();
+  },
+
+  deleteRound(roundId) {
+    this.rounds = this.rounds.filter(r => r.id !== roundId);
+    this.save();
+    this.modal = null;
+    this.render();
+  },
+
+  showModal(title, message) {
+    this.modal = `
+      <div class="modal-overlay" onclick="App.closeModal()">
+        <div class="modal" onclick="event.stopPropagation()">
+          <div class="modal-header">
+            <h3>${title}</h3>
+          </div>
+          <div class="modal-body">
+            <p style="text-align:center;color:var(--gray-600);font-size:0.9rem;">${message}</p>
+          </div>
+          <div class="modal-actions">
+            <button class="btn btn-primary btn-full" onclick="App.closeModal()">Got it</button>
+          </div>
+        </div>
+      </div>`;
+    this.render();
+  },
+
+  closeModal() {
+    this.modal = null;
+    this.render();
+  },
+
+  goBack() {
+    this.modal = null;
+    switch (this.currentView) {
+      case 'create-1': this.currentView = 'home'; break;
+      case 'create-2': this.currentView = 'create-1'; break;
+      case 'course': this.currentView = 'home'; break;
+      case 'play': this.currentView = 'course'; break;
+      default: this.currentView = 'home';
+    }
+    this.render();
+  },
+
+  escHtml(str) {
+    const div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+  }
+};
+
+App.render();
+</script>
+</body>
+</html>
